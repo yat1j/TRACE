@@ -1,16 +1,56 @@
-# React + Vite
+# TRACE Frontend — SRE Console & Landing Experience
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite 8 + Tailwind CSS v4 frontend for **TRACE** (*Telemetry-driven Root Cause Analysis & Causal Exploration*).
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Routes
 
-## React Compiler
+| Route | View | Purpose |
+| :--- | :--- | :--- |
+| `/` | Landing Page | Interactive geodesic 3D sphere, cursor-reactive illumination, scroll dispersion into constellation mesh, workflow & scenario quick-launch. |
+| `/console` | Overview | Simulator (`:8001`) & Investigation API (`:8000`) health status, scenario telemetry cards, mini topology map, active session summary. |
+| `/console/investigate` | Investigation Workbench | Scenario selection, alert override, chaos toggles (`simulate_429`, `missing_metric`), Gemini Thinking Orb (`MorphOrb`), tool-call trace, epistemic breakdown, citations drawer. |
+| `/console/topology` | Service Topology | Interactive 5-service call graph (`api-gateway`, `auth-service`, `order-service`, `payment-service`, `inventory-service`) with per-node evidence inspector. |
+| `/console/evidence` | Evidence Explorer | Filterable metrics, redacted logs (`[REDACTED_SECRET]`), trace spans, config diffs, and bounded tool history. |
+| `/console/remediation` | Remediation Review | Human-in-the-loop Approve / Block gate with confirmation dialog and `before_p99_ms` → `after_p99_ms` recovery check. |
+| `/console/evaluation` | Evaluation & Scope | Live benchmark metrics from `GET /api/eval-results` and prototype boundary disclosures. |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Tech Stack & Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Framework:** React 19, Vite 8 (`@tailwindcss/vite`, `@/*` path alias)
+- **Styling:** Tailwind CSS v4 (`src/index.css`)
+- **UI Primitives (`src/components/ui/`):**
+  - `ai-thiking-orb-and-input.tsx` (`MorphOrb` thinking animation & incident prompt stage)
+  - `saa-s-template.tsx` (`Button` variants & SaaS layout primitives)
+  - `TraceLogo.jsx`, `EmptyState.jsx`, `ErrorState.jsx`, `LoadingState.jsx`, `RedactedSnippet.jsx`, `MetricCard.jsx`, `StatusBadge.jsx`
+- **Shadcn & TypeScript Support:** Configured via `components.json`, `tsconfig.json`, and `src/lib/utils.ts`.
+
+---
+
+## Local Setup & Scripts
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Available scripts:
+- `npm run dev` — Start Vite dev server (`http://localhost:5173`)
+- `npm run lint` — Run ESLint checks
+- `npm run build` — Build production bundle to `dist/`
+- `npm run preview` — Preview production build locally
+
+### Backend Integration Environment Variables
+
+Create `frontend/.env` (optional; defaults shown below):
+
+```env
+VITE_SIMULATOR_URL=http://localhost:8001
+VITE_BACKEND_URL=http://localhost:8000
+```
+
+When `:8000` or `:8001` are offline, click **Sample Preview** in the console top bar to explore populated dashboards using illustrative fixture data (remediation approval remains disabled in preview mode).
